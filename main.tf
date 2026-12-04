@@ -9,12 +9,21 @@ resource "aws_s3_bucket_versioning" "secure_bucket_versioning" {
   }
 }
 
+#Customer managed KMS key for encryptionbuckets and logs
+resource "aws_kms_key" "main" {
+  description = "KMS key for S3 and CloudTrail encryption"
+  deletion_window_in_days = 7
+  enable_key_rotation = true
+}
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "secure_bucket_encryption" {
   bucket = aws_s3_bucket.secure_bucket.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      sse_algorithm = "aws:kms"
+      kms_master_key_id = aws_kms_key.main.arn
     }
+    bucket_key_enabled = true
   }
 }
 
@@ -131,4 +140,25 @@ resource "aws_cloudtrail" "main" {
   enable_log_file_validation = true
 
   depends_on = [ aws_s3_bucket_policy.trail_bucket_policy ]
+}
+
+#Bucket to hold S3 access logs
+resource "aws_s3_bucket" "log_bucket" {
+  bucket = "viren-s3-access-logs-2026-personal-project"
+  force_destroy = true
+}
+
+resource "aws_s3_bucket_public_access_block" "log_bucket_block" {
+  bucket = aws_s3_bucket.log_bucket.id
+  block_public_acls = true
+  block_public_policy = true
+  ignore_public_acls = true
+  restrict_public_buckets = true
+}
+
+#Turn on access logging for secure bucket -> writes to log bucket
+resource "aws_s3_bucket_logging" "secure_bucket_logging" {
+  bucket = aws_s3_bucket.secure_bucket.id
+  target_bucket = aws_s3_bucket.log_bucket.id
+  target_prefix = "access-logs/"
 }
