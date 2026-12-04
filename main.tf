@@ -162,3 +162,41 @@ resource "aws_s3_bucket_logging" "secure_bucket_logging" {
   target_bucket = aws_s3_bucket.log_bucket.id
   target_prefix = "access-logs/"
 }
+
+# Encrypt + version the S3 access-logs bucket
+resource "aws_s3_bucket_server_side_encryption_configuration" "log_bucket_encryption" {
+  bucket = aws_s3_bucket.log_bucket.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.main.arn
+    }
+    bucket_key_enabled = true
+  }
+}
+
+resource "aws_s3_bucket_versioning" "log_bucket_versioning" {
+  bucket = aws_s3_bucket.log_bucket.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+# Encrypt + version the CloudTrail logs bucket
+resource "aws_s3_bucket_server_side_encryption_configuration" "trail_bucket_encryption" {
+  bucket = aws_s3_bucket.trail_bucket.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.main.arn
+    }
+    bucket_key_enabled = true
+  }
+}
+
+resource "aws_s3_bucket_versioning" "trail_bucket_versioning" {
+  bucket = aws_s3_bucket.trail_bucket.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
