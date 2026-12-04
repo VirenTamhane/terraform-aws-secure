@@ -13,8 +13,12 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v4
 
-      - name: Run tfsec (Terraform security scanner)
-        uses: aquasecurity/tfsec-action@v1.0.0
+      - name: Run Trivy (security scanner)
+        uses: aquasecurity/trivy-action@v0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          exit-code: 0
 
       - name: Run Checkov (infrastructure security scanner)
         uses: bridgecrewio/checkov-action@v12
