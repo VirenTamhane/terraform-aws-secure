@@ -1,0 +1,23 @@
+name: Terraform Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Run tfsec (Terraform security scanner)
+        uses: aquasecurity/tfsec-action@v1.0.0
+
+      - name: Run Checkov (infrastructure security scanner)
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: .
+          framework: terraform

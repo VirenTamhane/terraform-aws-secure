@@ -1,0 +1,21 @@
+#Terraform state - can contain secrets, Never commit
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+#Terraform working directory and plugins
+.terraform/
+.terraform.lock.hcl
+
+#Variable files that may hold sensitive values
+*.tfvars
+*.tfvars.json
+
+#Crash logs
+crash.log
+crash.*.log
+
+#AWS credentials - never commit, just in case
+.aws/
+*.pem
+credentials
